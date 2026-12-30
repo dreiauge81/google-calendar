@@ -2039,7 +2039,17 @@ var PaperlessOpenIntegration = (() => {
   function calendarEventColors(event) {
     const color = calendarPaletteColor(event.color) || calendarPaletteColor(event.calendarColor);
     if (!color) return { className: "", style: "" };
-    const foreground = ["white", "yellow", "green"].includes(color) ? "black" : "white";
+    let foreground = ["white", "yellow", "green"].includes(color) ? "black" : "white";
+    // Angepasst: exakte Kalenderfarbe statt Rundung auf die Display-Grundfarben.
+    const exact = [event.color, event.calendarColor].find((value) => calendarPaletteColor(value)).trim();
+    if (/^#[0-9a-f]{6}$/i.test(exact)) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(exact.slice(i, i + 2), 16));
+      foreground = r * 0.299 + g * 0.587 + b * 0.114 > 122 ? "black" : "white";
+      return {
+        className: `has-source-color pp-cal-event--color-${color}`,
+        style: ` style="--pp-cal-event-bg:${exact};--pp-cal-event-fg:var(--pp-${foreground})"`
+      };
+    }
     return {
       className: `has-source-color pp-cal-event--color-${color}`,
       style: ` style="--pp-cal-event-bg:var(--pp-${color});--pp-cal-event-fg:var(--pp-${foreground})"`

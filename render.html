@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="paperless:epd-optimize" content='{"intent":"readable"}' />
+    <meta name="paperless:epd-optimize" content='{"intent":"readable","options":{"ditheringType":"errorDiffusion"}}' />
     <title>Google Calendar</title>
     <link rel="stylesheet" href="./assets/paperless.css?v=google-calendar-0.5.1" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@7.11.0/css/iconoir.css" />
-    <script src="./assets/paperless.iife.js?v=google-calendar-0.5.1"></script>
+    <script src="./assets/paperless.iife.js?v=farben-3"></script>
     <style>
       /* Breiterer Farbbalken, damit die Kalenderfarbe gut erkennbar ist. */
       .pp-cal-event.has-source-color { border-left-width: 10px; padding-left: 10px; }
-      .pp-cal-week .pp-cal-event.has-source-color { border-left-width: 1px; padding-left: 4px; }
+      .pp-cal-week .pp-cal-event.has-source-color { border: 0 !important; padding-left: 4px; }
     </style>
   </head>
   <body>
@@ -19,7 +19,7 @@
     <main id="app" aria-live="polite"></main>
 
     <script type="module">
-      import { resolveGoogleEventColors } from "./assets/calendar-colors.js?v=2";
+      import { resolveGoogleEventColors } from "./assets/calendar-colors.js?v=3";
       import { collectEventImageSources, enrichEventImages } from "./assets/event-images.js";
       const {
         applyColorTheme,
