@@ -1,6 +1,6 @@
 {
-  "name": "Google Calendar Dark",
-  "version": "0.5.1",
+  "name": "Google Calendar Farbe",
+  "version": "0.5.3",
   "status": "alpha",
   "description": "Displays Google Calendar events supplied by the paperlesspaper host.",
   "renderPage": "./render.html",
@@ -11,6 +11,8 @@
   ],
   "nativeSettings": {
     "color": "dark",
+    "darkMode": true,
+    "showColors": true,
     "view": "agenda",
     "fontSize": 100,
     "noPadding": false,
@@ -39,6 +41,18 @@
   "formSchema": {
     "type": "object",
     "properties": {
+      "darkMode": {
+        "type": "boolean",
+        "title": "Dunkles Design (Dark Mode)",
+        "description": "An: weiße Schrift auf Schwarz. Aus: schwarze Schrift auf Weiß.",
+        "default": true
+      },
+      "showColors": {
+        "type": "boolean",
+        "title": "Kalenderfarben anzeigen",
+        "description": "Aus: alle Termine in Schwarzweiß.",
+        "default": true
+      },
       "view": {
         "type": "string",
         "title": "View & design",

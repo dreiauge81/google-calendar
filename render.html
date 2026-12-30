@@ -19,7 +19,7 @@
     <main id="app" aria-live="polite"></main>
 
     <script type="module">
-      import { resolveGoogleEventColors } from "./assets/calendar-colors.js?v=3";
+      import { resolveGoogleEventColors } from "./assets/calendar-colors.js?v=4";
       import { collectEventImageSources, enrichEventImages } from "./assets/event-images.js";
       const {
         applyColorTheme,
@@ -42,6 +42,8 @@
       const app = document.querySelector("#app");
       const defaults = {
         color: "dark",
+        darkMode: true,
+        showColors: true,
         view: "agenda",
         fontSize: 100,
         showDaySummary: false,
@@ -144,7 +146,7 @@
         return String(value || "").replace(/\s+/g, " ").trim();
       }
 
-      function mapGoogleEvent(event, messages, payload, automaticImages) {
+      function mapGoogleEvent(event, messages, payload, automaticImages, dark, colorful) {
         if (
           !isRecord(event) ||
           !isRecord(event.start) ||
@@ -155,7 +157,7 @@
         const description = extractIconTokens(event.description || "", metadata);
         return {
           id: event.id,
-          ...resolveGoogleEventColors(event, payload),
+          ...(colorful ? resolveGoogleEventColors(event, payload, dark) : {}),
           title: cleanText(rawTitle) || messages.untitled,
           start: {
             date: event.start.date,
@@ -280,7 +282,10 @@
           const scheduled = Date.parse(payload?.meta?.displayAt);
           const lead = scheduled - Date.now();
           const now = rawSettings.now || (lead > 0 && lead <= 30 * 60_000 ? scheduled : undefined);
-          applyColorTheme("dark", { defaultTheme: "dark" }); // immer dunkel
+          // "Qualität: Schwarzweiß" kommt nur beim Erzeugen des Display-Bilds an, nicht in der App-Vorschau.
+          const colorful = booleanValue(rawSettings.showColors, true) && payload?.nativeSettings?.lut !== "bw";
+          const dark = booleanValue(rawSettings.darkMode, true); // Häkchen in den App-Einstellungen
+          applyColorTheme(dark ? "dark" : "light", { defaultTheme: "dark" });
 
           const payloadEvents = extractEvents(payload);
           if (payloadEvents) {
@@ -294,7 +299,7 @@
               ? currentEvents
               : [];
           const events = sourceEvents
-            .map((event) => mapGoogleEvent(event, messages, currentColorPayload, rawSettings.eventImageSource !== "description"))
+            .map((event) => mapGoogleEvent(event, messages, currentColorPayload, rawSettings.eventImageSource !== "description", dark, colorful))
             .filter(Boolean);
           if (settings.showEventImages && settings.view !== "year") {
             const controller = new AbortController();

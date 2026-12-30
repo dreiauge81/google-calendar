@@ -82,14 +82,16 @@ function findCalendar(event, calendars) {
   return {};
 }
 
-// Fast schwarze Farben wären auf schwarzem Grund unsichtbar.
-function visible(color) {
+// Farben, die sich kaum vom Hintergrund abheben, werden ersetzt.
+function visible(color, dark) {
   const hex = /^#([0-9a-f]{6})$/i.exec(color)?.[1];
   if (!hex) return color;
-  return Math.max(...[0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))) < 80 ? "#ffffff" : color;
+  const rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  if (dark) return Math.max(...rgb) < 80 ? "#ffffff" : color;
+  return Math.min(...rgb) > 225 ? "#616161" : color;
 }
 
-export function resolveGoogleEventColors(event, payload) {
+export function resolveGoogleEventColors(event, payload, dark = true) {
   const root = record(payload);
   const data = record(root.calendarData || record(root.meta).calendarData || root);
   const palette = record(data.colors || root.colors);
@@ -101,9 +103,9 @@ export function resolveGoogleEventColors(event, payload) {
   return {
     color: visible(text(event.color) || text(event.backgroundColor)
       || text(record(record(palette.event)[event.colorId]).background)
-      || EVENT_COLORS[event.colorId] || ""),
+      || EVENT_COLORS[event.colorId] || "", dark),
     calendarColor: visible(text(event.calendarColor) || modern(text(calendar.backgroundColor))
       || text(record(record(palette.calendar)[calendar.colorId]).background)
-      || text(data.calendarColor)),
+      || text(data.calendarColor), dark),
   };
 }
