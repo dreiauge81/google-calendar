@@ -1642,7 +1642,7 @@ var PaperlessOpenIntegration = (() => {
     const dayRangeValue = source.dayRange ?? source.daysAhead;
     return {
       view,
-      fontSize: clampNumber(source.fontSize, base.fontSize, 75, 150),
+      fontSize: clampNumber(source.fontSize, base.fontSize, 75, ["agenda", "rolling-week-list"].includes(view) ? 400 : 150),
       noPadding: parseBoolean(source.noPadding, base.noPadding),
       fullWeekdayNames: parseBoolean(source.fullWeekdayNames, base.fullWeekdayNames),
       locale: validLocale(localeValue, base.locale),
@@ -2547,6 +2547,7 @@ var PaperlessOpenIntegration = (() => {
     target.classList.add(`pp-cal--view-${settings.view}`);
     target.dataset.informationDensity = settings.informationDensity;
     target.dataset.calendarFontScale = String(settings.fontSize / 100);
+    target.classList.toggle("pp-cal--big-font", settings.fontSize > 150);
     target.style.setProperty("--pp-cal-font-scale", String(settings.fontSize / 100));
     target.classList.toggle("pp-cal--personal-header", Boolean(settings.showHeader && (settings.personalTitle || settings.personalSubtitle)));
     target.classList.toggle("pp-cal--no-padding", settings.noPadding);
@@ -2701,7 +2702,44 @@ var PaperlessOpenIntegration = (() => {
       }
     }
   }
+  // Angepasst: fortlaufende Liste fuer grosse Schrift (ueber 150 %).
+  function fitBigRollingList(target) {
+    const list2 = target.querySelector(".pp-cal-rolling-list");
+    if (!list2) return;
+    const days = Array.from(list2.querySelectorAll(".pp-cal-rolling-day"));
+    const cards = Array.from(list2.querySelectorAll(".pp-cal-event"));
+    let more = list2.querySelector(".pp-cal-big-more");
+    if (!more) {
+      more = document.createElement("p");
+      more.className = "pp-cal-big-more";
+      list2.append(more);
+    }
+    const template = list2.querySelector(".pp-cal-modern-more")?.dataset.template || "+{count}";
+    let hidden = Array.from(list2.querySelectorAll(".pp-cal-modern-more")).reduce((sum, node) => sum + Number(node.dataset.baseCount || 0), 0);
+    cards.forEach((card) => {
+      card.hidden = false;
+    });
+    const update = () => {
+      more.hidden = hidden === 0;
+      more.textContent = moreEventsLabel(template, hidden);
+      days.forEach((day, index) => {
+        const own = day.querySelectorAll(".pp-cal-event");
+        day.hidden = own.length ? !day.querySelector(".pp-cal-event:not([hidden])") : index > 0;
+      });
+    };
+    update();
+    for (const card of cards.reverse()) {
+      if (list2.scrollHeight <= list2.clientHeight + 1 && list2.scrollWidth <= list2.clientWidth + 1) break;
+      card.hidden = true;
+      hidden += 1;
+      update();
+    }
+  }
   function fitRollingList(target) {
+    if (target.classList.contains("pp-cal--big-font")) {
+      fitBigRollingList(target);
+      return;
+    }
     for (const list2 of target.querySelectorAll(".pp-cal-rolling-events")) {
       const cards = Array.from(list2.querySelectorAll(".pp-cal-event"));
       const counter = list2.querySelector(".pp-cal-modern-more");

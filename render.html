@@ -7,11 +7,33 @@
     <title>Google Calendar</title>
     <link rel="stylesheet" href="./assets/paperless.css?v=google-calendar-0.5.1" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@7.11.0/css/iconoir.css" />
-    <script src="./assets/paperless.iife.js?v=farben-3"></script>
+    <script src="./assets/paperless.iife.js?v=schrift-5"></script>
     <style>
       /* Breiterer Farbbalken, damit die Kalenderfarbe gut erkennbar ist. */
       .pp-cal-event.has-source-color { border-left-width: 10px; padding-left: 10px; }
       .pp-cal-week .pp-cal-event.has-source-color { border: 0 !important; padding-left: 4px; }
+      /* Grosse Schrift (ueber 150 %): Uhrzeit ueber dem Titel, Ueberschrift begrenzt. */
+      .pp-cal--big-font .pp-cal-range-title { font-size: clamp(20px, 6.5vw, 40px); }
+      .pp-cal--big-font.pp-cal--view-agenda .pp-cal-day-group { grid-template-columns: minmax(0, 1fr); }
+      .pp-cal--big-font.pp-cal--view-agenda .pp-cal-day-heading { flex-direction: row; align-items: baseline; gap: 0.5em; padding: 0.35em 0; }
+      .pp-cal--big-font.pp-cal--view-agenda .pp-cal-event { grid-template-columns: minmax(0, 1fr); gap: 0.15em; padding-top: 0.3em; padding-bottom: 0.4em; }
+      .pp-cal--big-font.pp-cal--view-agenda .pp-cal-event-title { hyphens: auto; }
+      /* Wochenliste mit grosser Schrift: fortlaufend, Tage ohne Termine entfallen. */
+      .pp-cal--big-font .pp-cal-rolling-list { display: block; height: 100%; overflow: hidden; }
+      .pp-cal--big-font .pp-cal-rolling-list [hidden] { display: none !important; }
+      .pp-cal--big-font .pp-cal-rolling-day { display: grid; grid-template-columns: 2.5em minmax(0, 1fr); gap: 0.3em; padding: 0.25em 0; border: 0; border-bottom: 1px solid var(--pp-border); break-inside: avoid; }
+      .pp-cal--big-font .pp-cal-rolling-heading { border: 0; padding: 0; }
+      .pp-cal--big-font .pp-cal-rolling-heading .pp-cal-column-weekday { font-size: 0.55em; white-space: nowrap; }
+      .pp-cal--big-font .pp-cal-rolling-number { font-size: 1.4em; line-height: 1.1; }
+      .pp-cal--big-font .pp-cal-rolling-events { display: flex; flex-direction: column; gap: 0.3em; }
+      .pp-cal--big-font .pp-cal-rolling-events .pp-cal-event { gap: 0; padding-top: 0; padding-bottom: 0; }
+      .pp-cal--big-font .pp-cal-rolling-events .pp-cal-event-time { font-size: 0.62em; line-height: 1.2; }
+      .pp-cal--big-font .pp-cal-rolling-events .pp-cal-event-title { font-size: 1em; line-height: 1.1; hyphens: auto; }
+      .pp-cal--big-font .pp-cal-rolling-events .pp-cal-modern-more { display: none; }
+      .pp-cal-big-more { margin: 0.3em 0 0; font-size: 0.65em; font-weight: 700; break-inside: avoid; }
+      @media (min-width: 700px) and (orientation: landscape) {
+        .pp-cal--big-font .pp-cal-rolling-list { columns: 2; column-gap: 24px; column-fill: auto; }
+      }
     </style>
   </head>
   <body>
