@@ -1,6 +1,6 @@
 {
   "name": "Google Calendar Farbe",
-  "version": "0.5.5",
+  "version": "0.5.3",
   "status": "alpha",
   "description": "Displays Google Calendar events supplied by the paperlesspaper host.",
   "renderPage": "./render.html",
@@ -85,8 +85,8 @@
       },
       "fontSize": {
         "type": "number",
-        "title": "Schriftgröße (%)",
-        "description": "Ansichten \"agenda\" und \"rolling-week-list\": 75 bis 400. Alle anderen Ansichten: 75 bis 150.",
+        "title": "Font size (%)",
+        "description": "Scale calendar text from 75% to 400%. Dense views may reduce text to fit.",
         "minimum": 75,
         "maximum": 400,
         "step": 5,
